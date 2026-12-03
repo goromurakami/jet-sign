@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プロフィール - タイムライン</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+
+  <div id="app" class="max-w-6xl mx-auto">
+    <!-- ヘッダー -->
+    <header class="text-center mb-16">
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+        {{ profile.name }}
+      </h1>
+      <p class="text-lg text-slate-400 max-w-2xl mx-auto">
+        {{ profile.subtitle }}
+      </p>
+    </header>
+
+    <!-- タイムラインセクション -->
+    <main class="relative">
+      <!-- 中央/左側の縦線 -->
+      <div class="hidden md:block absolute left-8 top-0 bottom-0 w-0.5 bg-slate-700"></div>
+
+      <!-- 年代別カードリスト -->
+      <div class="space-y-12">
+        <article 
+          v-for="(item, index) in timelineItems" 
+          :key="index"
+          class="relative flex flex-col md:flex-row items-start md:pl-20 group"
+        >
+          <!-- タイムラインのドット (デスクトップ表示用) -->
+          <div class="hidden md:flex absolute left-8 -translate-x-1/2 top-6 w-4 h-4 rounded-full bg-indigo-500 border-4 border-slate-900 group-hover:scale-125 group-hover:bg-indigo-400 transition-all duration-300"></div>
+
+          <!-- メインコンテンツ領域（独立した2つのカードを配置） -->
+          <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            
+            <!-- 時代説明カード（背景色: bg-slate-800/90） -->
+            <div class="lg:col-span-7 flex flex-col justify-between bg-slate-800/90 border border-slate-700/60 rounded-2xl p-6 sm:p-8 shadow-xl hover:border-slate-600 transition-all duration-300">
+              <div>
+                <div class="flex items-center gap-3 mb-3">
+                  <span class="inline-block px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 rounded-full text-xs font-semibold tracking-wide">
+                    {{ item.period }}
+                  </span>
+                  <span class="text-sm font-bold text-slate-400">
+                    {{ item.age }}
+                  </span>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-4">
+                  {{ item.title }}
+                </h2>
+                <p class="text-slate-300 leading-relaxed whitespace-pre-line mb-6">
+                  {{ item.description }}
+                </p>
+              </div>
+
+              <!-- タグ一覧 -->
+              <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-700/50">
+                <span 
+                  v-for="(tag, tIndex) in item.tags" 
+                  :key="tIndex"
+                  class="text-xs font-medium text-slate-400 bg-slate-700/50 px-2.5 py-1 rounded-md"
+                >
+                  #{{ tag }}
+                </span>
+              </div>
+            </div>
+
+            <!-- 画像カード（独立したカード、背景色: bg-slate-950/60） -->
+            <div class="lg:col-span-5 flex flex-col justify-center bg-slate-950/60 border border-slate-800 rounded-2xl p-4 shadow-xl hover:border-slate-700 transition-all duration-300">
+              <div class="w-full h-full min-h-[220px] rounded-xl overflow-hidden relative group/img bg-slate-800">
+                <img 
+                  :src="item.image" 
+                  :alt="item.title"
+                  class="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                  <span class="text-xs text-slate-200 font-medium">
+                    {{ item.caption }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- フッター -->
+    <footer class="mt-20 text-center text-slate-500 text-sm border-t border-slate-800 pt-8">
+      <p>&copy; {{ new Date().getFullYear() }} {{ profile.name }}. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    const { createApp, ref } = Vue;
+
+    createApp({
+      setup() {
+        // プロフィール基本情報
+        const profile = ref({
+          name: '山田 祈祷',
+          subtitle: 'これまでの歩みと、各年代における主要な活動・プロジェクトの記録'
+        });
+
+        // タイムラインデータ（年代別カードと画像）
+        const timelineItems = ref([
+          {
+            period: '2020年 - 現在',
+            age: '30代',
+            title: 'システムアーキテクト & 独立開発',
+            description: '自社サービスの開発・運用を軸としながら、自律的なシステム基盤の構築に従事。最新 Web スタックの選定や、信頼性を重視したアーキテクチャ設計に注力しています。',
+            tags: ['Python', 'Vue.js', 'TailwindCSS', 'システム設計'],
+            image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
+            caption: 'モダンな開発環境でのシステム設計'
+          },
+          {
+            period: '2012年 - 2019年',
+            age: '20代',
+            title: 'Webエンジニア時代 & 技術の探索',
+            description: '受託開発および自社Webサービスの現場でフロントエンドからバックエンドまで幅広く担当。堅牢なコード記述とUI/UXの向上をテーマに、数多くのプロジェクトを完遂しました。',
+            tags: ['JavaScript', 'PHP', 'データベース設計', 'UI/UX'],
+            image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+            caption: 'チームでの開発プロジェクト'
+          },
+          {
+            period: '2004年 - 2011年',
+            age: '学生〜初期キャリア',
+            title: '工学専攻 & 技術基礎の習得',
+            description: '大学および大学院にて情報工学・電気電子分野を専攻。基礎理論の学びとともに、プログラミングやシステム制御の面白さに触れ、ものづくりの原点を築きました。',
+            tags: ['情報工学', '電気電子', 'アルゴリズム', '研究開発'],
+            image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
+            caption: '基礎研究とコード記述の基礎確立'
+          }
+        ]);
+
+        return {
+          profile,
+          timelineItems
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
